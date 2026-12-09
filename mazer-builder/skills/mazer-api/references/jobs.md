@@ -12,7 +12,7 @@ Shapes can grow. `GET /v1/openapi.json` is the authority; each job's page is und
 | `audio_guide` | `destination` with `stops[]`, or `days[]`; optional `language`, `interests` | `chapters[]`, `episode_url`, `feed_url` |
 | `booking_documents` | `kind: "flight" or "hotel"`, `booking`; optional `wallet` | `pdf.url`, `wallet.save_url` |
 | `weather_plan_b` | `city` or `lat` and `lng`, `date`, `stops[]` | `risk`, `changes[]`, `forecast[]` |
-| `airport_brief` | `airport`, optional `cards[]`, `terminal`, `side` | `lounges[]` with a verdict each, terminals, notes |
+| `airport_brief` | `airport`, optional `cards[]`, `terminal`, `direction` (departures or arrivals), `flight_type` (domestic or international) | `lounges[]` with a verdict each, terminals, notes |
 | `route_india` | `from`, `to`, `date`; optional `adults` | `picks` (fastest, cheapest, overnight), `flights`, `trains`, `buses` |
 | `check_on_me` (`POST /v1/checkins`) | `traveller`, `contacts[]`, `minutes` or `due_at` | Opt-in links, then `checkin.due`, `checkin.alert`, `checkin.fine`, `checkin.all_clear` |
 
