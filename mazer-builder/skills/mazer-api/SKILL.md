@@ -1,6 +1,6 @@
 ---
 name: mazer-api
-description: Integrate the Mazer API (TripMazer's travel jobs API) into an app. Use when code should start or read Mazer jobs, such as watching a flight, making a trip reel, calling a business, making booking documents or an audio guide, or when someone mentions the Mazer API, tm_test_ or tm_live_ keys, or the Mazer API docs.
+description: Integrate the Mazer API (TripMazer's travel jobs API) into an app. Use when code should start or read Mazer jobs, such as watching a flight, making booking documents, an airport brief or a trip story, or when someone mentions the Mazer API, tm_test_ or tm_live_ keys, or the Mazer API docs.
 ---
 
 # Mazer API
@@ -40,7 +40,7 @@ export async function startJob(kind, input, idempotencyKey) {
 }
 ```
 
-- `202` with `status: "queued"` is normal. Add `?wait=30` (up to 60) to hold the response, poll `GET /v1/jobs/{id}`, or use a webhook. Prefer webhooks for jobs that take minutes (reels, audio guides, calls) and for watched trips.
+- `202` with `status: "queued"` is normal. Add `?wait=30` (up to 60) to hold the response, poll `GET /v1/jobs/{id}`, or use a webhook. Prefer webhooks for watched trips and check-ins, which play out over hours.
 - Watched trips have their own resource: `POST /v1/trips`, `GET /v1/trips/{id}`, `POST /v1/trips/{id}/options`.
 
 ## Errors to handle

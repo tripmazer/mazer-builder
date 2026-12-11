@@ -20,7 +20,7 @@ Search for `amadeus` (it also finds the Amadeus API hosts) and these client meth
 | On Demand Flight Status (flight schedule) | `POST /v1/trips`: watch the flight once, receive events. Remove the polling |
 | `flightDelay` predictions | `POST /v1/trips` in part: reported delays, no prediction. Ask whether that is enough |
 | Showing a booked flight or hotel | `booking_documents`: e-ticket or voucher PDF, Wallet pass |
-| Points of interest or activities shown as content | `audio_guide` or `reel_to_trip`, only if the feature is content and not a searchable list |
+| Points of interest or activities shown as content | `trip_story` or `reel_to_trip`, only if the feature is content and not a searchable list |
 | Anything that searches, prices, books, rates or predicts | Not covered. Leave it, and say a booking or data API is needed |
 
 ## 3. Move one, in test mode
