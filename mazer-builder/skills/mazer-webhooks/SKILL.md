@@ -15,8 +15,14 @@ Each request carries `X-TripMazer-Signature: t=<unix seconds>,v1=<hex>`. `v1` is
 import crypto from "crypto";
 
 export function verify(rawBody, header, secret) {
-  const { t, v1 } = Object.fromEntries(String(header ?? "").split(",").map((p) => p.split("=")));
-  if (!t || !v1 || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
+  const fields = {};
+  for (const part of String(header ?? "").split(",")) {
+    const [k, v] = part.split("=");
+    fields[k] = v;
+  }
+  const t = fields["t"], v1 = fields["v1"];
+  const age = new Date().getTime() / 1000 - Number(t);
+  if (!t || !v1 || !(age < 300 && age > -300)) return false;
   const expected = crypto.createHmac("sha256", secret).update(t + "." + rawBody).digest("hex");
   const got = Buffer.from(v1), want = Buffer.from(expected);
   return got.length === want.length && crypto.timingSafeEqual(got, want);
@@ -27,9 +33,12 @@ export function verify(rawBody, header, secret) {
 import hashlib, hmac, time
 
 def verify(raw_body: bytes, header: str, secret: str) -> bool:
-    parts = dict(p.split("=", 1) for p in (header or "").split(",") if "=" in p)
-    t, v1 = parts.get("t", ""), parts.get("v1", "")
-    if not (t.isascii() and t.isdigit()) or abs(time.time() - int(t)) > 300:
+    fields = dict(p.split("=", 1) for p in (header or "").split(",") if "=" in p)
+    t, v1 = fields["t"] if "t" in fields else "", fields["v1"] if "v1" in fields else ""
+    if not (t.isascii() and t.isdigit()):
+        return False
+    age = time.time() - int(t)
+    if not (-300 < age < 300):
         return False
     expected = hmac.HMAC(secret.encode(), t.encode() + b"." + raw_body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(v1.encode(), expected.encode())
