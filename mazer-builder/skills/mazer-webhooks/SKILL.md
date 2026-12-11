@@ -12,12 +12,12 @@ Add the endpoint in the developer console under Webhooks. Its signing secret is 
 Each request carries `X-TripMazer-Signature: t=<unix seconds>,v1=<hex>`. `v1` is the HMAC-SHA256 of `<t>.<raw body>` with the secret. Use the bytes as received: parsing and re-serialising JSON breaks the signature.
 
 ```js
-import crypto from "node:crypto";
+import crypto from "crypto";
 
 export function verify(rawBody, header, secret) {
   const { t, v1 } = Object.fromEntries(String(header ?? "").split(",").map((p) => p.split("=")));
   if (!t || !v1 || Math.abs(Date.now() / 1000 - Number(t)) > 300) return false;
-  const expected = crypto.createHmac("sha256", secret).update(`${t}.${rawBody}`).digest("hex");
+  const expected = crypto.createHmac("sha256", secret).update(t + "." + rawBody).digest("hex");
   const got = Buffer.from(v1), want = Buffer.from(expected);
   return got.length === want.length && crypto.timingSafeEqual(got, want);
 }
@@ -31,16 +31,16 @@ def verify(raw_body: bytes, header: str, secret: str) -> bool:
     t, v1 = parts.get("t", ""), parts.get("v1", "")
     if not (t.isascii() and t.isdigit()) or abs(time.time() - int(t)) > 300:
         return False
-    expected = hmac.new(secret.encode(), f"{t}.".encode() + raw_body, hashlib.sha256).hexdigest()
+    expected = hmac.HMAC(secret.encode(), t.encode() + b"." + raw_body, hashlib.sha256).hexdigest()
     return hmac.compare_digest(v1.encode(), expected.encode())
 ```
 
-Get the raw body: Express `express.raw({ type: "application/json" })` on this route only; Next.js `await req.text()`; FastAPI `await request.body()`; Django `request.body`.
+Get the raw body: in Express, the raw body parser on this route only; in Next, read the request as text; in FastAPI, await the request's body; in Django, the request's body bytes.
 
 ## Then
 
 1. Answer `2xx` within 10 seconds and do the work after. Anything else is retried up to seven times over about a day.
-2. Handle each event once: the same event can arrive twice. Key it on the event name, `data.id` and `occurred_at`.
+2. Handle each event once: the same event can arrive twice. Key it on the event name, the `id` in `data` and `occurred_at`.
 3. Switch on `event`; ignore names you don't know, new ones will come.
 4. Don't trust order. A `flight.landed` can arrive before a late `flight.gate_changed`.
 5. `flight.landed` can carry `inferred: true` with `estimated_arrival` and no `actual_arrival`: say "around" when you show it.

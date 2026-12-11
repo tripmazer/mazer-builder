@@ -1,6 +1,6 @@
 ---
 name: mazer-api
-description: Integrate the Mazer API (TripMazer's travel jobs API) into an app. Use when code should start or read Mazer jobs, such as watching a flight, making a trip reel, calling a business, making booking documents or an audio guide, or when someone mentions the Mazer API, tm_test_ or tm_live_ keys, or docs.tripmazer.com/api.
+description: Integrate the Mazer API (TripMazer's travel jobs API) into an app. Use when code should start or read Mazer jobs, such as watching a flight, making a trip reel, calling a business, making booking documents or an audio guide, or when someone mentions the Mazer API, tm_test_ or tm_live_ keys, or the Mazer API docs.
 ---
 
 # Mazer API
@@ -17,14 +17,15 @@ One POST starts a job. Mazer does the work on its side. The result comes back in
 
 ## Basics
 
-Base address: `https://wiunqzjefneakwtlbgpp.supabase.co/functions/v1/agent-api`. Keep it in one constant.
+Base address: take it from the Quick start in the developer's Mazer console (the line that starts `BASE=`), or from the project if it already calls Mazer. Keep it in one constant.
 
 ```js
-const BASE = "https://wiunqzjefneakwtlbgpp.supabase.co/functions/v1/agent-api";
+// YOUR_BASE_ADDRESS is a placeholder: the base address from the console's Quick start.
+const BASE = "YOUR_BASE_ADDRESS";
 
 // YOUR_API_KEY is a placeholder: load the app's key from its own secret store.
 export async function startJob(kind, input, idempotencyKey) {
-  const res = await fetch(`${BASE}/v1/jobs`, {
+  const res = await fetch(BASE + "/v1/jobs", {
     method: "POST",
     headers: {
       Authorization: "Bearer YOUR_API_KEY",
